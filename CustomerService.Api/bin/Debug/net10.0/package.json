@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "generate:types": "openapi-typescript http://localhost:5119/openapi/v1.json -o contracts/customer-service-types/index.d.ts",
+    "generate:types:https": "openapi-typescript https://localhost:7091/openapi/v1.json -o contracts/customer-service-types/index.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}
