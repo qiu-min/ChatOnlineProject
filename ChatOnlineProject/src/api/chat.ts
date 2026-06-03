@@ -1,27 +1,24 @@
-// 聊天相关 REST API 接口
 import type {
-  CreateConversationRequest,
-  CreateConversationResponse,
-  ConversationMessageResponse,
-  ConversationEvaluationResponse,
   AssignConversationRequest,
   CloseConversationRequest,
+  ConversationEvaluationResponse,
+  ConversationFileInfo,
+  ConversationMessageResponse,
+  CreateConversationRequest,
+  CreateConversationResponse,
   EvaluateConversationRequest,
   QueuePositionResponse,
-  ConversationFileInfo,
   UploadFileResponse,
 } from '../types/customer-chat-types'
+import { authFetch } from './auth'
+import { CHAT_API_BASE_URL } from './chat-config'
 
-const apiBaseUrl = 'https://localhost:44356/v3/Chat'
-//const apiBaseUrl = 'http://localhost:5119/api/Chat'
+const apiBaseUrl = CHAT_API_BASE_URL
 
-// ========== 会话管理 ==========
-
-/** 创建会话（用户首次发消息时调用） */
 export async function createConversation(
   payload: CreateConversationRequest,
 ): Promise<CreateConversationResponse> {
-  const response = await fetch(`${apiBaseUrl}/conversations`, {
+  const response = await authFetch(`${apiBaseUrl}/conversations`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -34,11 +31,10 @@ export async function createConversation(
   return response.json()
 }
 
-/** 获取用户当前会话（排队中/活跃/待评价），无则返回 null */
 export async function getCurrentConversation(
   customerAccount: string,
 ): Promise<CreateConversationResponse | null> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/current?customerAccount=${encodeURIComponent(customerAccount)}`,
     { method: 'GET' },
   )
@@ -51,7 +47,6 @@ export async function getCurrentConversation(
   return response.json()
 }
 
-/** 获取会话列表（客服端用）。all=true 返回所有活跃会话，否则只返回排队中的 */
 export async function getQueue(
   serviceAgentAccount?: string,
   all?: boolean,
@@ -61,7 +56,7 @@ export async function getQueue(
   if (all) params.set('all', 'true')
   const qs = params.toString()
   const suffix = qs ? `?${qs}` : ''
-  const response = await fetch(`${apiBaseUrl}/conversations/queue${suffix}`, {
+  const response = await authFetch(`${apiBaseUrl}/conversations/queue${suffix}`, {
     method: 'GET',
   })
 
@@ -72,13 +67,12 @@ export async function getQueue(
   return response.json()
 }
 
-/** 分配会话给客服 */
 export async function assignConversation(
   conversationId: string,
   serviceAgentAccount: string,
 ): Promise<CreateConversationResponse> {
   const payload: AssignConversationRequest = { serviceAgentAccount }
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/assign`,
     {
       method: 'POST',
@@ -94,13 +88,12 @@ export async function assignConversation(
   return response.json()
 }
 
-/** 关闭会话 */
 export async function closeConversation(
   conversationId: string,
   operatorAccount: string,
 ): Promise<CreateConversationResponse> {
   const payload: CloseConversationRequest = { operatorAccount }
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/close`,
     {
       method: 'POST',
@@ -116,12 +109,11 @@ export async function closeConversation(
   return response.json()
 }
 
-/** 评价会话 */
 export async function evaluateConversation(
   conversationId: string,
   payload: EvaluateConversationRequest,
 ): Promise<ConversationEvaluationResponse> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/evaluation`,
     {
       method: 'POST',
@@ -137,12 +129,11 @@ export async function evaluateConversation(
   return response.json()
 }
 
-/** 跳过评价（用户不评价直接归档） */
 export async function skipEvaluation(
   conversationId: string,
   customerAccount: string,
 ): Promise<CreateConversationResponse> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/skip-evaluation`,
     {
       method: 'POST',
@@ -158,12 +149,11 @@ export async function skipEvaluation(
   return response.json()
 }
 
-/** 确认问题已解决（用户点击"问题已解决"，进入评价流程） */
 export async function confirmClose(
   conversationId: string,
   customerAccount: string,
 ): Promise<CreateConversationResponse> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/confirm-close`,
     {
       method: 'POST',
@@ -179,12 +169,11 @@ export async function confirmClose(
   return response.json()
 }
 
-/** 重新打开会话（用户点击"继续"，会话恢复为进行中） */
 export async function reopenConversation(
   conversationId: string,
   customerAccount: string,
 ): Promise<CreateConversationResponse> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/reopen`,
     {
       method: 'POST',
@@ -200,11 +189,10 @@ export async function reopenConversation(
   return response.json()
 }
 
-/** 获取会话排队位置（前面有多少个排队会话），返回 -1 表示不在排队状态 */
 export async function getQueuePosition(
   conversationId: string,
 ): Promise<QueuePositionResponse> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/queue-position`,
     { method: 'GET' },
   )
@@ -216,15 +204,12 @@ export async function getQueuePosition(
   return response.json()
 }
 
-// ========== 消息管理 ==========
-
-/** 通过 REST 发送消息 */
 export async function sendMessage(
   conversationId: string,
   senderAccount: string,
   content: string,
 ): Promise<boolean> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/messages`,
     {
       method: 'POST',
@@ -240,11 +225,10 @@ export async function sendMessage(
   return true
 }
 
-/** 获取会话的历史消息列表 */
 export async function getMessages(
   conversationId: string,
 ): Promise<ConversationMessageResponse[]> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/messages`,
     {
       method: 'GET',
@@ -259,18 +243,10 @@ export async function getMessages(
   return response.json()
 }
 
-// ========== 文件管理 ==========
-
-
-/**
- * 获取会话的文件列表
- * @param conversationId 会话ID
- * @returns 文件信息列表
- */
 export async function getConversationFiles(
   conversationId: string,
 ): Promise<ConversationFileInfo[]> {
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/files`,
     {
       method: 'GET',
@@ -284,12 +260,6 @@ export async function getConversationFiles(
   return response.json()
 }
 
-/**
- * 获取文件下载URL（客服端点击文件时调用）
- * @param conversationId 会话ID
- * @param fileId 文件ID
- * @returns 下载URL
- */
 export function getFileDownloadUrl(
   conversationId: string,
   fileId: string,
@@ -297,28 +267,24 @@ export function getFileDownloadUrl(
   return `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/files/${encodeURIComponent(fileId)}`
 }
 
-/**
- * 下载文件（在新窗口中打开下载链接）
- * @param conversationId 会话ID
- * @param fileId 文件ID
- * @param fileName 可选的文件名（用于显示）
- */
-export function downloadFile(
+export async function downloadFile(
   conversationId: string,
   fileId: string,
-  //fileName?: string,
-): void {
-  const url = getFileDownloadUrl(conversationId, fileId)
-  window.open(url, '_blank')
+): Promise<void> {
+  const response = await authFetch(getFileDownloadUrl(conversationId, fileId), {
+    method: 'GET',
+  })
+
+  if (!response.ok) {
+    throw new Error(`DownloadFile failed: ${response.status}`)
+  }
+
+  const blob = await response.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  window.open(objectUrl, '_blank', 'noopener,noreferrer')
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
 }
 
-/**
- * 上传文件到会话
- * @param conversationId 会话ID
- * @param file 要上传的文件
- * @param uploaderAccount 上传者账号
- * @returns 上传结果
- */
 export async function uploadFile(
   conversationId: string,
   file: File,
@@ -328,7 +294,7 @@ export async function uploadFile(
   formData.append('file', file)
   formData.append('uploaderAccount', uploaderAccount)
 
-  const response = await fetch(
+  const response = await authFetch(
     `${apiBaseUrl}/conversations/${encodeURIComponent(conversationId)}/files`,
     {
       method: 'POST',

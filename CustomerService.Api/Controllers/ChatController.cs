@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Authorization;
 using CustomerService.Api.Hubs;
 using CustomerService.Api.Models;
 using CustomerService.Api.Services;
@@ -10,6 +11,7 @@ namespace CustomerService.Api.Controllers;
 //创建时需要提供初始消息内容。若有会话则调用GetMessages接口直接显示会话内容，用户输入消息后调用SendMessage接口发送消息。
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ChatController : ControllerBase
 {
 	private const string ConversationIdRequiredMessage = "conversationId不能为空";
@@ -22,10 +24,37 @@ public class ChatController : ControllerBase
 	private const string CommentRequiredMessage = "Comment不能为空";
 
 	private readonly IHubContext<ChatHub> _hubContext;
+	private readonly IJwtTokenService _jwtTokenService;
 
-	public ChatController(IHubContext<ChatHub> hubContext)
+	public ChatController(IHubContext<ChatHub> hubContext, IJwtTokenService jwtTokenService)
 	{
 		_hubContext = hubContext;
+		_jwtTokenService = jwtTokenService;
+	}
+
+	[AllowAnonymous]
+	[HttpPost("auth/token")]
+	public ActionResult<IssueTokenResponse> IssueToken([FromBody] IssueTokenRequest request)
+	{
+		var role = (request.Role ?? string.Empty).Trim().ToLowerInvariant();
+		if (role != "customer" && role != "agent")
+		{
+			return BadRequest("Role must be customer or agent");
+		}
+
+		var account = string.IsNullOrWhiteSpace(request.Account)
+			? role == "customer"
+				? request.CustomerAccount
+				: request.ServiceAgentAccount
+			: request.Account;
+
+		if (string.IsNullOrWhiteSpace(account))
+		{
+			return BadRequest("Account is required");
+		}
+
+		var response = _jwtTokenService.CreateToken(account.Trim(), role);
+		return Ok(response);
 	}
 
 	/// <summary>

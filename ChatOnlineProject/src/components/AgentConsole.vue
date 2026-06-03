@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import ChatWindow, { type ChatMessage } from './ChatWindow.vue'
+import { setChatAuthContext } from '../api/auth'
 import {
   getQueue,
   assignConversation,
@@ -269,13 +270,14 @@ async function handleRefresh() {
 // ========== 生命周期 ==========
 
 onMounted(async () => {
+  setChatAuthContext(agentAccount, 'agent')
   // 1. 先加载队列（REST，不依赖 SignalR）
   await loadQueue()
   isLoading.value = false
 
   // 2. 连接 SignalR
   try {
-    await connect(agentAccount)
+    await connect(agentAccount, 'agent')
     console.log('[AgentConsole] SignalR 已连接，账号:', agentAccount)
   } catch (error) {
     console.error('[AgentConsole] SignalR 连接失败:', error)

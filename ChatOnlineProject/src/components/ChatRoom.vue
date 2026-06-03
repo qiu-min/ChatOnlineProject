@@ -2,20 +2,9 @@
 <script setup lang="ts">
 import { onMounted, ref, } from 'vue'
 import ChatWindow, { type ChatMessage } from './ChatWindow.vue'
+import { setChatAuthContext } from '../api/auth'
 import { createConversation, getCurrentConversation, getMessages, evaluateConversation, skipEvaluation, confirmClose, reopenConversation, getQueuePosition, uploadFile } from '../api/chat'
 import { useSignalR } from '../composables/useSignalR'
-
-declare global {
-  interface Window {
-    chrome?: {
-      webview?: {
-        addEventListener: (type: 'message', listener: (event: MessageEvent) => void) => void
-        removeEventListener: (type: 'message', listener: (event: MessageEvent) => void) => void
-        postMessage: (message: unknown) => void
-      }
-    }
-  }
-}
 
 
 const customerAccount = ref('123') // 由 WebView2 宿主通过 postMessage 设置
@@ -227,7 +216,7 @@ async function handleFileUpload(file: File) {
 }
 
 // 暴露给 WebView2 宿主的 postMessage 监听
-function handleWebViewMessage(event: MessageEvent) {
+function handleWebViewMessage(event: WebView2MessageEvent) {
   const data = event.data
   if (!data || typeof data !== 'object') return
 
@@ -254,7 +243,8 @@ async function bootstrapConversation() {
   if (!customerAccount.value) return
   try {
     // 1. 先连接 SignalR（确保 sharedConnection 已创建）
-    await connect(customerAccount.value)
+    setChatAuthContext(customerAccount.value, 'customer')
+    await connect(customerAccount.value, 'customer')
   } catch (error) {
     console.error('SignalR 连接失败:', error)
   }

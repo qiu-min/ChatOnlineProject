@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { downloadFile } from '../api/chat'
 
 export interface ChatMessage {
   id: number
@@ -78,11 +79,13 @@ function formatFileSize(bytes: number): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
-function handleFileClick(file: NonNullable<ChatMessage['file']>) {
+async function handleFileClick(file: NonNullable<ChatMessage['file']>) {
   if (!props.conversationId || !file.fileId) return
-  const baseUrl = 'https://localhost:44356/v3/Chat'
-  const url = `${baseUrl}/conversations/${encodeURIComponent(props.conversationId)}/files/${encodeURIComponent(file.fileId)}`
-  window.open(url, '_blank')
+  try {
+    await downloadFile(props.conversationId, file.fileId)
+  } catch (error) {
+    console.error('下载文件失败:', error)
+  }
 }
 </script>
 

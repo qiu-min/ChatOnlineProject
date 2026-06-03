@@ -71,3 +71,11 @@ D:\WebProject\CustomerOnlineProject\CustomerService.Api\obj\Debug\net10.0\refint
 D:\WebProject\CustomerOnlineProject\CustomerService.Api\obj\Debug\net10.0\CustomerService.Api.pdb
 D:\WebProject\CustomerOnlineProject\CustomerService.Api\obj\Debug\net10.0\CustomerService.Api.genruntimeconfig.cache
 D:\WebProject\CustomerOnlineProject\CustomerService.Api\obj\Debug\net10.0\ref\CustomerService.Api.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+D:\WebProject\CustomerOnlineProject\CustomerService.Api\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll

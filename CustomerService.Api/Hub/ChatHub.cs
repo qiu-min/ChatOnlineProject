@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Authorization;
 using CustomerService.Api.Models;
 using CustomerService.Api.Services;
 
@@ -7,6 +8,7 @@ namespace CustomerService.Api.Hubs;
 /// <summary>
 /// 聊天Hub，提供实时消息通信功能
 /// </summary>
+[Authorize]
 public class ChatHub : Hub
 {
     // 用户连接映射：Account -> ConnectionId
