@@ -12,7 +12,6 @@ import {
 import { useSignalR } from '../composables/useSignalR'
 import type {
   ConversationMessageResponse,
-  //ConversationEvaluationResponse,
   CreateConversationResponse,
 } from '../types/customer-chat-types'
 

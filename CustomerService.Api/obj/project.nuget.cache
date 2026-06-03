@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "TQmXJ+bEPOU=",
+  "dgSpecHash": "nhrmek5jeL4=",
   "success": true,
-  "projectFilePath": "D:\\WebProject\\CustomerService.Api\\CustomerService.Api.csproj",
+  "projectFilePath": "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\CustomerService.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\秋\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.16\\microsoft.aspnetcore.openapi.9.0.16.nupkg.sha512",
     "C:\\Users\\秋\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"

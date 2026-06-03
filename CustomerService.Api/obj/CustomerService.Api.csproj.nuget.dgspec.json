@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\WebProject\\CustomerService.Api\\CustomerService.Api.csproj": {}
+    "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\CustomerService.Api.csproj": {}
   },
   "projects": {
-    "D:\\WebProject\\CustomerService.Api\\CustomerService.Api.csproj": {
+    "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\CustomerService.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\WebProject\\CustomerService.Api\\CustomerService.Api.csproj",
+        "projectUniqueName": "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\CustomerService.Api.csproj",
         "projectName": "CustomerService.Api",
-        "projectPath": "D:\\WebProject\\CustomerService.Api\\CustomerService.Api.csproj",
+        "projectPath": "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\CustomerService.Api.csproj",
         "packagesPath": "C:\\Users\\秋\\.nuget\\packages\\",
-        "outputPath": "D:\\WebProject\\CustomerService.Api\\obj\\",
+        "outputPath": "D:\\WebProject\\CustomerOnlineProject\\CustomerService.Api\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "D:\\Visual Studio\\Shared\\NuGetPackages"
